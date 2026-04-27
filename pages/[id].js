@@ -8,8 +8,15 @@ export default function Player() {
   const router = useRouter();
   const { id } = router.query;
   const [adBlockDetected, setAdBlockDetected] = useState(false);
+  
+  // STATE UNTUK PILIH IKLAN SECARA ACAK
+  const [activeAd, setActiveAd] = useState(null);
 
   useEffect(() => {
+    // SISTEM ACAK 50:50 (Pilih Script 1 atau Script 2)
+    const chosenAd = Math.random() < 0.5 ? 'adsterra1' : 'adsterra2';
+    setActiveAd(chosenAd);
+
     if (!id) return;
 
     // 1. DETEKSI ADBLOCK
@@ -24,16 +31,14 @@ export default function Player() {
     };
     checkAdBlock();
 
-    // 2. AMBIL JUDUL VIDEO DARI MULTI-TABLE (videos2 & videos1)
+    // 2. AMBIL JUDUL VIDEO DARI MULTI-TABLE
     const fetchVideoInfo = async () => {
-      // Cek di tabel baru dulu (videos2)
-      let { data, error } = await supabase
+      let { data } = await supabase
         .from('videos2')
         .select('title')
         .eq('videy_id', id)
         .single();
       
-      // Jika tidak ada di videos2, cari di tabel lama (videos1)
       if (!data) {
         const { data: oldData } = await supabase
           .from('videos1')
@@ -60,7 +65,7 @@ export default function Player() {
 
   const handleDownload = () => {
     let currentStep = parseInt(localStorage.getItem('download_step') || '0');
-    const linkAdstera = 'https://www.effectivegatecpm.com/u88ksn21bi?key=466e5edc4b150634636ec85f6be789c3';
+    const linkAdstera = 'https://www.profitablecpmratenetwork.com/zdbib0ss?key=77dc869d93673199033a6de0759956bd';
     const affiliateLinks = ['https://s.shopee.co.id/7fUZHYXISz', 'https://s.shopee.co.id/AUokejQPcI'];
 
     currentStep++;
@@ -93,8 +98,20 @@ export default function Player() {
         }
       `}</style>
 
-      {/* Script Iklan Popunder Utama */}
-      <Script src="https://pl28763278.effectivegatecpm.com/ee/04/09/ee040951564d0118f9c97849ba692abb.js" strategy="afterInteractive" />
+      {/* SISTEM GANTIAN 2 POPUNDER ADSTERRA */}
+      {activeAd === 'adsterra1' && (
+        <Script 
+          src="https://pl28763278.effectivegatecpm.com/ee/04/09/ee040951564d0118f9c97849ba692abb.js" 
+          strategy="afterInteractive" 
+        />
+      )}
+
+      {activeAd === 'adsterra2' && (
+        <Script 
+          src="URL_SCRIPT_ADSTERRA_KEDUA_KAMU_DISINI" 
+          strategy="afterInteractive" 
+        />
+      )}
 
       {adBlockDetected && (
         <div style={{
