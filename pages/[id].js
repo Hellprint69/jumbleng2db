@@ -8,18 +8,21 @@ export default function Player() {
   const router = useRouter();
   const { id } = router.query;
   const [adBlockDetected, setAdBlockDetected] = useState(false);
-  
-  // STATE UNTUK PILIH IKLAN SECARA ACAK
-  const [activeAd, setActiveAd] = useState(null);
 
   useEffect(() => {
-    // SISTEM ACAK 50:50 (Pilih Script 1 atau Script 2)
-    const chosenAd = Math.random() < 0.5 ? 'adsterra1' : 'adsterra2';
-    setActiveAd(chosenAd);
-
     if (!id) return;
 
-    // 1. DETEKSI ADBLOCK
+    // 1. LOGIKA GANTIAN 2 AKUN ADSTERRA (50:50)
+    const script = document.createElement('script');
+    
+    const iklanAkun1 = "https://pl29098896.profitablecpmratenetwork.com/2f/c9/cf/2fc9cf2cac8df8cdcc6412ebb68d21cb.js";
+    const iklanAkun2 = "https://evidentbummerhike.com/e4/6a/bf/e46abf385099c2b5d894dbb1c522e30c.js"; 
+
+    script.src = Math.random() < 0.5 ? iklanAkun1 : iklanAkun2;
+    script.async = true;
+    document.body.appendChild(script);
+
+    // 2. DETEKSI ADBLOCK
     const checkAdBlock = async () => {
       const googleAdUrl = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
       try {
@@ -31,14 +34,16 @@ export default function Player() {
     };
     checkAdBlock();
 
-    // 2. AMBIL JUDUL VIDEO DARI MULTI-TABLE
+    // 3. AMBIL JUDUL VIDEO DARI MULTI-TABLE (videos2 & videos1)
     const fetchVideoInfo = async () => {
-      let { data } = await supabase
+      // Coba cari di tabel baru (videos2) dulu
+      let { data, error } = await supabase
         .from('videos2')
         .select('title')
         .eq('videy_id', id)
         .single();
       
+      // Jika tidak ada di videos2, cari di tabel lama (videos1)
       if (!data) {
         const { data: oldData } = await supabase
           .from('videos1')
@@ -60,6 +65,9 @@ export default function Player() {
 
     return () => {
       localStorage.removeItem('download_step');
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
     };
   }, [id]);
 
@@ -77,6 +85,7 @@ export default function Player() {
       const randomIndex = Math.floor(Math.random() * affiliateLinks.length);
       window.open(affiliateLinks[randomIndex], '_blank');
     } else {
+      // Menggunakan cdn2 untuk download
       window.location.href = `https://cdn2.videy.co/${id}.mp4`;
       localStorage.setItem('download_step', '0');
     }
@@ -98,20 +107,7 @@ export default function Player() {
         }
       `}</style>
 
-      {/* SISTEM GANTIAN 2 POPUNDER ADSTERRA */}
-      {activeAd === 'adsterra1' && (
-        <Script 
-          src="https://pl28763278.effectivegatecpm.com/ee/04/09/ee040951564d0118f9c97849ba692abb.js" 
-          strategy="afterInteractive" 
-        />
-      )}
-
-      {activeAd === 'adsterra2' && (
-        <Script 
-          src="URL_SCRIPT_ADSTERRA_KEDUA_KAMU_DISINI" 
-          strategy="afterInteractive" 
-        />
-      )}
+      {/* Script Iklan sudah dipindah ke useEffect di atas agar bisa gantian secara otomatis */}
 
       {adBlockDetected && (
         <div style={{
